@@ -1,0 +1,42 @@
+﻿@model LibraryMS.Models.Book
+@{
+    ViewData["Title"] = "Add Book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4">Add New Book</h4>
+                <form method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Author</label>
+                        <input asp-for="Author" class="form-control" />
+                        <span asp-validation-for="Author" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ISBN</label>
+                        <input asp-for="ISBN" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input asp-for="Quantity" class="form-control" type="number" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cover Image</label>
+                        <input type="file" name="coverImage" class="form-control" accept="image/*" />
+                        <small class="text-muted">Leave empty to use no cover</small>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Add Book</button>
+                    <a href="/Books/Index" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

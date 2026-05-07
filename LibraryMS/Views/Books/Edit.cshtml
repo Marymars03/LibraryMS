@@ -1,0 +1,55 @@
+﻿@model LibraryMS.Models.Book
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4">Edit Book</h4>
+                <form method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="CoverUrl" type="hidden" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Author</label>
+                        <input asp-for="Author" class="form-control" />
+                        <span asp-validation-for="Author" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ISBN</label>
+                        <input asp-for="ISBN" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input asp-for="Quantity" class="form-control" type="number" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Available</label>
+                        <input asp-for="Available" class="form-control" type="number" />
+                    </div>
+                    <div class="mb-3">
+                        @if (!string.IsNullOrEmpty(Model.CoverUrl))
+                        {
+                            <label class="form-label">Current Cover</label>
+                            <div class="mb-2">
+                                <img src="@Model.CoverUrl" style="height:120px; object-fit:contain;" class="rounded" />
+                            </div>
+                        }
+                        <label class="form-label">Upload New Cover</label>
+                        <input type="file" name="coverImage" class="form-control" accept="image/*" />
+                        <small class="text-muted">Leave empty to keep current cover</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    <a href="/Books/Index" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

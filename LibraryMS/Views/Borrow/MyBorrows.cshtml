@@ -1,0 +1,67 @@
+﻿@model List<LibraryMS.Models.BorrowRecord>
+@{
+    ViewData["Title"] = "My Borrows";
+}
+
+<h3 class="fw-bold mb-4">My Borrowed Books</h3>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have not borrowed any books yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>Borrowed On</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model)
+                {
+                    <tr>
+                        <td>@record.Book.Title</td>
+                        <td>@record.Book.Author</td>
+                        <td>@record.BorrowedAt.ToString("dd MMM yyyy")</td>
+                        <td>@record.DueAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (record.IsReturned)
+                            {
+                                <span class="badge bg-secondary">Returned</span>
+                            }
+                            else if (DateTime.Now > record.DueAt)
+                            {
+                                <span class="badge bg-danger">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!record.IsReturned)
+                            {
+                                <form method="post" action="/Borrow/Return">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="recordId" value="@record.Id" />
+                                    <button class="btn btn-sm btn-outline-primary">Return</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">@record.ReturnedAt!.Value.ToString("dd MMM yyyy")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

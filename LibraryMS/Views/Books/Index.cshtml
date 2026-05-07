@@ -1,0 +1,75 @@
+﻿@model List<LibraryMS.Models.Book>
+@{
+    ViewData["Title"] = "Books";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold">Book Catalog</h3>
+    <form method="get" class="d-flex gap-2">
+        <input name="search" value="@ViewContext.HttpContext.Request.Query["search"]"
+               class="form-control" placeholder="Search title or author..." />
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+@if (TempData["Success"] != null && !User.IsInRole("Admin"))
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <a href="/Books/Create" class="btn btn-success mb-3">+ Add Book</a>
+}
+
+<div class="row g-3">
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="alert alert-info">No books found.</div>
+        </div>
+    }
+    @foreach (var book in Model)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="@(!string.IsNullOrEmpty(book.CoverUrl) ? book.CoverUrl : $"https://covers.openlibrary.org/b/isbn/{book.ISBN}-M.jpg")"
+                     alt="@book.Title"
+                     class="card-img-top"
+                     style="height:200px; object-fit:contain; background:#f4f1ec; padding:8px;"
+                     onerror="this.onerror=null; this.src='https://placehold.co/300x200/f4f1ec/2d4a1e?text=No+Cover';"
+                     onload="if(this.naturalWidth <= 1 || this.naturalHeight <= 1) { this.src='https://placehold.co/300x200/f4f1ec/2d4a1e?text=No+Cover'; }" />
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold">@book.Title</h5>
+                    <p class="text-muted small mb-1">@book.Author</p>
+                    <p class="text-muted small mb-2">ISBN: @book.ISBN</p>
+                    <span class="badge @(book.Available > 0 ? "bg-success" : "bg-danger") mb-2">
+                        @(book.Available > 0 ? $"Available ({book.Available})" : "Not Available")
+                    </span>
+                </div>
+                <div class="card-footer bg-transparent d-flex gap-2 flex-wrap">
+                    @if (!User.IsInRole("Admin") && book.Available > 0)
+                    {
+                        <form method="post" action="/Borrow/Borrow">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookId" value="@book.Id" />
+                            <button class="btn btn-sm btn-primary">Borrow</button>
+                        </form>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a href="/Books/Edit/@book.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="post" action="/Books/Delete/@book.Id">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

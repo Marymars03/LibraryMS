@@ -1,0 +1,98 @@
+﻿@model List<LibraryMS.Models.BorrowRecord>
+@{
+    ViewData["Title"] = "Borrow Monitor";
+}
+
+<h3 class="fw-bold mb-4">Borrow Monitor</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-white" style="background:#2d4a1e;">
+            <div class="card-body">
+                <h6 class="card-title">Total Borrows</h6>
+                <h2 class="fw-bold">@Model.Count</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-white" style="background:#4a6741;" ">
+            <div class="card-body">
+                <h6 class="card-title">Active Borrows</h6>
+                <h2 class="fw-bold">@Model.Count(b => !b.IsReturned)</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-white" style="background:#5a3e1b;">
+            <div class="card-body">
+                <h6 class="card-title">Returned</h6>
+                <h2 class="fw-bold">@Model.Count(b => b.IsReturned)</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-white" style="background:#7a5c2e;">
+            <div class="card-body">
+                <h6 class="card-title">Overdue</h6>
+                <h2 class="fw-bold">@Model.Count(b => !b.IsReturned && DateTime.Now > b.DueAt)</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No borrow records found.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>User</th>
+                    <th>Book</th>
+                    <th>Borrowed On</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Returned On</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in Model)
+                {
+                    <tr>
+                        <td>@record.UserEmail</td>
+                        <td>@record.Book.Title</td>
+                        <td>@record.BorrowedAt.ToString("dd MMM yyyy")</td>
+                        <td>@record.DueAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (record.IsReturned)
+                            {
+                                <span class="badge bg-secondary">Returned</span>
+                            }
+                            else if (DateTime.Now > record.DueAt)
+                            {
+                                <span class="badge bg-danger">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td>
+                            @if (record.IsReturned)
+                            {
+                                @Convert.ToDateTime(record.ReturnedAt).ToString("dd MMM yyyy")
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
